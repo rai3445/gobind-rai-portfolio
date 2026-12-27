@@ -66,7 +66,7 @@ document.querySelectorAll('.copy-target').forEach(btn => {
 // Replace with your Render URL after deploying.
 const API_URL = ['localhost', '127.0.0.1'].includes(location.hostname)
   ? 'http://localhost:3000'
-  : 'https://YOUR-SERVICE-NAME.onrender.com';
+  : 'https://gobind-rai-portfolio.onrender.com';
 
 const contactForm = document.getElementById('contactForm');
 const formStatus = document.getElementById('formStatus');
