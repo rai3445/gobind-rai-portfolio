@@ -62,17 +62,52 @@ document.querySelectorAll('.copy-target').forEach(btn => {
   });
 });
 
-/* ---------- Contact form -> mailto ---------- */
-const contactForm = document.getElementById('contactForm');
-contactForm.addEventListener('submit', (e) => {
-  e.preventDefault();
-  const name = document.getElementById('cf-name').value.trim();
-  const email = document.getElementById('cf-email').value.trim();
-  const message = document.getElementById('cf-message').value.trim();
+/* ---------- Contact form -> backend API ---------- */
+// Replace with your Render URL after deploying.
+const API_URL = ['localhost', '127.0.0.1'].includes(location.hostname)
+  ? 'http://localhost:3000'
+  : 'https://YOUR-SERVICE-NAME.onrender.com';
 
-  const subject = encodeURIComponent(`Portfolio contact from ${name}`);
-  const body = encodeURIComponent(`${message}\n\n— ${name} (${email})`);
-  window.location.href = `mailto:gr4153632@gmail.com?subject=${subject}&body=${body}`;
+const contactForm = document.getElementById('contactForm');
+const formStatus = document.getElementById('formStatus');
+const sendBtn = contactForm.querySelector('button[type="submit"]');
+let sending = false;
+
+// Wake a sleeping free-tier server as soon as the visitor starts typing
+contactForm.addEventListener('focusin', () => fetch(`${API_URL}/api/health`).catch(() => {}), { once: true });
+
+function setStatus(text, type = '') {
+  formStatus.textContent = text;
+  formStatus.className = `form-status ${type}`;
+}
+
+contactForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (sending) return;
+  sending = true;
+  sendBtn.disabled = true;
+  sendBtn.textContent = 'Sending...';
+  setStatus('This can take up to a minute if the server is waking up.');
+
+  try {
+    const res = await fetch(`${API_URL}/api/contact`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(Object.fromEntries(new FormData(contactForm))),
+      signal: AbortSignal.timeout(90000)
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.ok) throw new Error(data.error || 'Could not send your message.');
+    contactForm.reset();
+    setStatus('Message sent. Thank you!', 'is-success');
+  } catch (err) {
+    const network = err.name === 'TypeError' || err.name === 'TimeoutError';
+    setStatus(network ? 'Could not reach the server. Please email gr4153632@gmail.com.' : err.message, 'is-error');
+  } finally {
+    sending = false;
+    sendBtn.disabled = false;
+    sendBtn.textContent = 'Send message';
+  }
 });
 
 /* ---------- Hero network canvas ---------- */

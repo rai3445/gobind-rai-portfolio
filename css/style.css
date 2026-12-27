@@ -748,3 +748,10 @@ a.contact-value:hover{color:var(--accent);}
   opacity:1;
   transform:translateX(-50%) translateY(0);
 }
+
+/* Contact form states */
+.hp-field { position: absolute !important; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.form-status { min-height: 1.2em; font-size: 0.85rem; text-align: center; }
+.form-status.is-success { color: #4FE0C8; }
+.form-status.is-error { color: #ff7b7b; }
+#contactForm button:disabled { opacity: 0.6; cursor: not-allowed; }
